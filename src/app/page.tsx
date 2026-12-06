@@ -226,82 +226,16 @@ export default async function Home() {
             </p>
           </Reveal>
 
-          <div className="grid sm:grid-cols-2">
-            <Reveal className="relative px-4 py-12 text-center sm:px-8 sm:py-16 [&>p:not(.eyebrow)]:my-1 [&>p:not(.eyebrow)]:text-[0.92rem]">
-              <span className="wedding-display-quiet text-wedding-blue absolute top-4 left-0 text-base">
-                01
-              </span>
-              <p className="eyebrow">The ceremony</p>
-              <h3 className="wedding-display-quiet text-wedding-brown mt-3 mb-5 text-[3.7rem] leading-none font-medium">
-                {wedding.details.ceremonyTime}
-              </h3>
-              <p>{wedding.details.venueName}</p>
-              <p>{wedding.details.venueAddress}</p>
-            </Reveal>
-            <Reveal
-              className="border-wedding-brown/[34%] relative border-t px-4 py-12 text-center sm:border-t-0 sm:border-l sm:px-8 sm:py-16 [&>p:not(.eyebrow)]:my-1 [&>p:not(.eyebrow)]:text-[0.92rem]"
-              delay="short"
-            >
-              <span className="wedding-display-quiet text-wedding-blue absolute top-4 left-0 text-base">
-                02
-              </span>
-              <p className="eyebrow">The reception</p>
-              <h3 className="wedding-display-quiet text-wedding-brown mt-3 mb-5 text-[3.7rem] leading-none font-medium">
-                {wedding.details.receptionTime}
-              </h3>
-              <p>Celebration to follow</p>
-              <p>{wedding.details.dressCode}</p>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      <section
-        id="schedule"
-        className="section-anchor bg-wedding-navy text-wedding-cream py-26 lg:py-32"
-        aria-labelledby="schedule-heading"
-      >
-        <div className="section-shell grid gap-16 md:grid-cols-[minmax(18rem,0.8fr)_minmax(28rem,1.2fr)] md:gap-24">
-          <Reveal className="self-start md:sticky md:top-12">
-            <p className="eyebrow text-wedding-blue">Order of joy</p>
-            <h2
-              id="schedule-heading"
-              className="section-title wedding-display my-4 max-w-[10ch]"
-            >
-              A day made for remembering
-            </h2>
-            <p className="text-wedding-cream/72 m-0 max-w-[25rem] leading-[1.7]">
-              Come for the vows. Stay for the dancing.
-            </p>
+          <Reveal className="mx-auto max-w-[34rem] px-4 py-12 text-center sm:py-16 [&>p:not(.eyebrow)]:my-1 [&>p:not(.eyebrow)]:text-[0.92rem]">
+            <p className="eyebrow">The ceremony</p>
+            <h3 className="wedding-display-quiet text-wedding-brown mt-3 mb-5 text-[3.7rem] leading-none font-medium">
+              {wedding.details.ceremonyTime}
+            </h3>
+            <p>{wedding.details.venueName}</p>
+            <p>{wedding.details.venueAddress}</p>
+            <p className="eyebrow mt-7 mb-2">Dress code</p>
+            <p>{wedding.details.dressCode}</p>
           </Reveal>
-
-          <ol className="m-0 list-none p-0">
-            {wedding.schedule.map((item, index) => (
-              <li
-                className="border-wedding-blue/45 border-t last:border-b"
-                key={item.id}
-              >
-                <Reveal
-                  className="grid grid-cols-[5.5rem_1fr] gap-5 py-7"
-                  delay={index % 2 === 0 ? undefined : "short"}
-                >
-                  <time className="text-wedding-blue pt-[0.32rem] text-[0.72rem] font-[750]">
-                    {item.time}
-                  </time>
-                  <div>
-                    <h3 className="wedding-display m-0 text-[1.8rem] font-medium">
-                      {item.title}
-                    </h3>
-                    {item.description ? (
-                      <p className="text-wedding-cream/68 mt-[0.45rem] mb-0 max-w-[28rem] text-[0.88rem] leading-[1.6]">
-                        {item.description}
-                      </p>
-                    ) : null}
-                  </div>
-                </Reveal>
-              </li>
-            ))}
-          </ol>
         </div>
       </section>
 

@@ -15,7 +15,6 @@ const sections = [
   { id: "photos", label: "Photos", href: "/admin/photos" },
   { id: "details", label: "Wedding details", href: "/admin/details" },
   { id: "page-images", label: "Page images", href: "/admin/page-images" },
-  { id: "schedule", label: "Schedule", href: "/admin/schedule" },
 ] as const;
 
 type SectionId = AdminSectionId;

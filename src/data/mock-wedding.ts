@@ -1,4 +1,8 @@
 import type { WeddingContent, WeddingPhoto } from "@/types/wedding";
+import {
+  formatWeddingDateLabel,
+  formatWeddingTimeLabel,
+} from "@/lib/wedding/date-time";
 
 import { mockRemoteGalleryPhotos } from "./mock-remote-gallery";
 
@@ -52,14 +56,6 @@ const photos = {
     height: 933,
     caption: "A promise made visible",
   },
-  table: {
-    id: "reception-table",
-    src: "/images/wedding/reception-table.jpg",
-    alt: "An elegant wedding reception table with flowers and candles",
-    width: 1400,
-    height: 933,
-    caption: "A place set for joy",
-  },
   galleryPortrait: {
     id: "gallery-portrait",
     src: "/images/wedding/gallery-portrait.jpg",
@@ -70,15 +66,18 @@ const photos = {
   },
 } satisfies Record<string, WeddingPhoto>;
 
+const weddingDate = "2026-12-18T14:00:00+01:00";
+const timezone = "Africa/Lagos";
+
 export const mockWeddingContent = {
   isMock: true,
   couple: {
     partnerOne: "Felix",
     partnerTwo: "Gift",
   },
-  weddingDate: "2026-12-18T14:00:00+01:00",
-  weddingDateLabel: "18 December 2026",
-  timezone: "Africa/Lagos",
+  weddingDate,
+  weddingDateLabel: formatWeddingDateLabel(weddingDate, timezone),
+  timezone,
   hero: {
     eyebrow: "With full hearts",
     message: "We are getting married",
@@ -94,53 +93,19 @@ export const mockWeddingContent = {
   },
   details: {
     heading: "Meet us in Lagos",
-    ceremonyTime: "2:00 PM",
-    receptionTime: "4:30 PM",
+    ceremonyTime: formatWeddingTimeLabel(weddingDate, timezone),
     venueName: "The Garden Estate",
     venueAddress: "Lagos, Nigeria",
     dressCode: "Formal / Elegantly colourful",
     directionsUrl:
       "https://www.google.com/maps/search/?api=1&query=The+Garden+Estate+Lagos+Nigeria",
-    image: photos.table,
+    image: photos.ceremony,
   },
-  schedule: [
-    {
-      id: "ceremony",
-      time: "2:00 PM",
-      title: "Ceremony",
-      description: "The vows, the rings, and the beginning of forever.",
-    },
-    {
-      id: "cocktails",
-      time: "3:30 PM",
-      title: "Portraits & cocktails",
-      description: "Raise a glass while we capture a few memories.",
-    },
-    {
-      id: "reception",
-      time: "4:30 PM",
-      title: "Reception",
-      description: "Dinner, toasts, and a room full of our favourite people.",
-    },
-    {
-      id: "dinner",
-      time: "6:00 PM",
-      title: "Dinner",
-      description: "Come hungry and save room for something sweet.",
-    },
-    {
-      id: "dancing",
-      time: "7:30 PM",
-      title: "Dancing",
-      description: "Comfortable shoes encouraged. Joy required.",
-    },
-  ],
   gallery: [
     photos.ceremony,
     photos.dance,
     photos.bride,
     photos.rings,
-    photos.table,
     photos.galleryPortrait,
     photos.portrait,
     photos.hero,

@@ -20,11 +20,9 @@ Before the wedding, it should build excitement and provide guests with important
 - wedding date
 - wedding countdown
 - wedding story
-- ceremony information
-- reception information
+- ceremony date and time
 - venue
 - dress code
-- wedding schedule
 
 During the wedding, the website should remain useful by allowing guests to quickly access event information and upload photographs they take at the wedding.
 
@@ -35,7 +33,6 @@ The product must also include a protected admin area where authorized administra
 - manage wedding information
 - change the wedding date
 - update wedding details
-- manage the schedule
 - review guest photo uploads
 - approve photographs
 - reject photographs
@@ -147,8 +144,6 @@ A guest should be able to:
 - see the countdown
 - read Felix and Gift's story
 - view ceremony details
-- view reception details
-- view the wedding schedule
 - see the venue
 - get directions to the venue
 - see dress code information
@@ -188,7 +183,6 @@ Possible routes:
 /admin
 /admin/photos
 /admin/settings
-/admin/schedule
 ```
 
 An authenticated administrator should be able to:
@@ -199,13 +193,11 @@ An authenticated administrator should be able to:
 - change the wedding date
 - update wedding information
 - update Felix and Gift's names if necessary
-- update ceremony information
-- update reception information
+- update ceremony date and time
 - update venue details
 - update dress code
 - update wedding story
 - update hero content
-- manage the wedding schedule
 - review uploaded photographs
 - approve photographs
 - reject photographs
@@ -306,8 +298,6 @@ Our Story
 ↓
 Wedding Details
 ↓
-Wedding Schedule
-↓
 Venue
 ↓
 Share Your Photos
@@ -331,7 +321,6 @@ The public navigation may contain:
 Home
 Our Story
 Details
-Schedule
 Gallery
 Share Photos
 ```
@@ -445,9 +434,7 @@ The website should clearly display important wedding information.
 
 At minimum:
 
-- wedding date
-- ceremony time
-- reception time
+- ceremony date and time
 - venue name
 - venue address
 - dress code
@@ -472,41 +459,11 @@ Do not treat sample content as production data.
 
 ---
 
-# 18. Wedding Schedule
+# 18. Ceremony-Only Event
 
-The website should contain a visual timeline or schedule for the wedding.
-
-Example:
-
-```text
-2:00 PM
-Ceremony
-
-3:30 PM
-Photography & Cocktails
-
-4:30 PM
-Reception
-
-6:00 PM
-Dinner
-
-7:30 PM
-Dancing
-```
-
-Each schedule entry should support:
-
-- title
-- optional description
-- time
-- display order
-
-Schedule information should be stored as structured data.
-
-It should not be permanently hardcoded into frontend components.
-
-Administrators should be able to manage the schedule.
+This wedding has one event: the marriage ceremony. Present its date, time,
+venue, address, and dress code in the wedding details section. Do not display a
+reception or a separate event timeline.
 
 ---
 
@@ -1044,12 +1001,8 @@ At minimum:
 Partner One Name
 Partner Two Name
 
-Wedding Date
-Wedding Time
+Wedding Date and Time
 Wedding Timezone
-
-Ceremony Time
-Reception Time
 
 Venue Name
 Venue Address
@@ -1101,42 +1054,20 @@ Supabase
 This applies particularly to:
 
 - couple names
-- wedding date
-- wedding time
+- ceremony date and time
 - venue
 - dress code
 - wedding story
-- schedule
 - hero copy
 
 ---
 
-# 38. Wedding Schedule Administration
+# 38. Ceremony Date and Time
 
-Route:
-
-```text
-/admin/schedule
-```
-
-Administrators should be able to:
-
-- create schedule entries
-- edit schedule entries
-- delete schedule entries
-- reorder schedule entries
-
-Each entry should contain:
-
-```text
-id
-title
-description
-time
-sort_order
-created_at
-updated_at
-```
+The wedding date and local ceremony time are one stored `wedding_date`
+timestamp. The configured wedding timezone is used when administrators edit the
+date and time and when guests see them. Do not store a separate ceremony-time
+field.
 
 ---
 
@@ -1233,7 +1164,6 @@ Guests do not authenticate in Version 1.
 Used for:
 
 - wedding settings
-- wedding schedule
 - photo metadata
 - moderation status
 - relevant application configuration
@@ -1338,7 +1268,6 @@ Responsible for:
 
 - PostgreSQL database
 - wedding information
-- schedule
 - photo metadata
 - authentication
 - authorization
@@ -1413,8 +1342,6 @@ partner_one_name
 partner_two_name
 wedding_date
 timezone
-ceremony_time
-reception_time
 venue_name
 venue_address
 dress_code
@@ -1431,17 +1358,11 @@ Do not build unnecessary multi-tenant architecture.
 
 ---
 
-# 44. schedule_items
+# 44. Ceremony Date and Time
 
-```text
-id
-title
-description
-time
-sort_order
-created_at
-updated_at
-```
+The ceremony instant is stored in `wedding_settings.wedding_date`; the
+`timezone` column defines its local date and time. There is no separate schedule
+table.
 
 ---
 
@@ -1798,7 +1719,6 @@ Special attention should be given to:
 - hero typography
 - navigation
 - countdown
-- schedule
 - gallery
 - photo selection
 - photo previews
@@ -1999,9 +1919,6 @@ app/
     settings/
       page.tsx
 
-    schedule/
-      page.tsx
-
   api/
     uploads/
     photos/
@@ -2136,7 +2053,6 @@ Initial tables:
 
 ```text
 wedding_settings
-schedule_items
 photos
 ```
 
@@ -2169,7 +2085,6 @@ Protect:
 /admin
 /admin/photos
 /admin/settings
-/admin/schedule
 ```
 
 Verify:
@@ -2234,7 +2149,6 @@ Implement:
 
 - Our Story
 - Wedding Details
-- Schedule
 - Venue
 - Dress Code
 
@@ -2272,22 +2186,10 @@ No application redeployment should be required for ordinary wedding-content chan
 
 ---
 
-# 75. Phase 8: Admin Schedule Management
+# 75. Phase 8: Ceremony Details
 
-Implement:
-
-```text
-/admin/schedule
-```
-
-Support:
-
-- create
-- edit
-- delete
-- reorder
-
-Verify changes appear correctly on the public website.
+Keep the ceremony date and time, venue, address, and dress code editable from
+the wedding settings page. No separate timeline editor is included.
 
 ---
 
@@ -2480,7 +2382,6 @@ Verify:
 - hero
 - countdown
 - wedding details
-- schedule
 - photo uploading
 - gallery
 - lightbox
@@ -2554,7 +2455,6 @@ Version 1 is considered complete when all of the following are true.
 - Wedding information comes from Supabase.
 - The site includes Felix and Gift's story.
 - The site includes wedding details.
-- The site includes the wedding schedule.
 - The site includes venue information.
 
 ## Countdown
@@ -2587,7 +2487,6 @@ Version 1 is considered complete when all of the following are true.
 - `/admin` is protected.
 - Unauthorized users cannot perform admin actions.
 - Administrators can update wedding information.
-- Administrators can update the schedule.
 - Administrators can review guest photographs.
 - Administrators can approve photographs.
 - Administrators can reject photographs.

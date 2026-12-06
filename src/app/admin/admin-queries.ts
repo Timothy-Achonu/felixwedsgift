@@ -3,16 +3,10 @@ import type { AdminPhoto, GuestPhotoStatus } from "@/lib/photos/constants";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 
 import type { WeddingSettingsFormValues } from "./details/settings-form";
-import type { ScheduleItemFormValues } from "./schedule/schedule-form";
 
 export type WeddingSettingsRow = WeddingSettingsFormValues & {
   id: number;
   is_published: boolean;
-};
-
-export type AdminScheduleItem = ScheduleItemFormValues & {
-  id: string;
-  sort_order: number;
 };
 
 export type AdminPhotoCursor = {
@@ -28,7 +22,6 @@ export type AdminPhotoPage = {
 export const adminQueryKeys = {
   all: ["admin"] as const,
   weddingSettings: ["admin", "wedding-settings"] as const,
-  schedule: ["admin", "schedule"] as const,
   pageImages: ["admin", "page-images"] as const,
   photos: ["admin", "photos"] as const,
   photoStatus: (status: GuestPhotoStatus | "ALL") =>
@@ -38,7 +31,7 @@ export const adminQueryKeys = {
 export const adminPhotoPageSize = 24;
 
 const settingsColumns =
-  "id, partner_one_name, partner_two_name, wedding_date, timezone, ceremony_time, reception_time, venue_name, venue_address, dress_code, directions_url, hero_eyebrow, hero_message, story_heading, story_introduction, story_body, details_heading, is_published";
+  "id, partner_one_name, partner_two_name, wedding_date, timezone, venue_name, venue_address, dress_code, directions_url, hero_eyebrow, hero_message, story_heading, story_introduction, story_body, details_heading, is_published";
 
 export async function fetchWeddingSettings() {
   const supabase = createSupabaseBrowserClient();
@@ -55,24 +48,6 @@ export async function fetchWeddingSettings() {
     );
   }
   return data;
-}
-
-export async function fetchSchedule() {
-  const supabase = createSupabaseBrowserClient();
-  const { data, error } = await supabase
-    .from("schedule_items")
-    .select("id, time_label, title, description, sort_order")
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: true })
-    .returns<AdminScheduleItem[]>();
-
-  if (error) {
-    throw new Error(
-      "The schedule table is unavailable. Apply the Supabase content migration, then retry.",
-      { cause: error },
-    );
-  }
-  return data ?? [];
 }
 
 export async function fetchPageImages() {

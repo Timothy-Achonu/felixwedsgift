@@ -1,11 +1,10 @@
 import { adminStyles } from "./admin-styles";
 import type { AdminSectionId } from "./admin-navigation-transition";
 
-type SkeletonKind = "details" | "schedule" | "page-images" | "photos";
+type SkeletonKind = "details" | "page-images" | "photos";
 
 const layouts: Record<SkeletonKind, number> = {
   details: 6,
-  schedule: 3,
   "page-images": 3,
   photos: 6,
 };
@@ -46,7 +45,7 @@ export function AdminSkeleton({ kind }: { kind: SkeletonKind }) {
           className={
             kind === "details"
               ? "border-wedding-navy/12 grid gap-4 border-t py-6 sm:grid-cols-2"
-              : adminStyles.scheduleCard
+              : "border-wedding-navy/16 bg-wedding-cream/52 border p-5 md:p-6"
           }
         >
           <div className="bg-wedding-navy/8 h-4 w-2/5" />
@@ -87,7 +86,7 @@ export function AdminRouteSkeleton({ kind }: { kind: AdminSectionId }) {
           aria-hidden="true"
           className={`${adminStyles.moduleGrid} animate-pulse motion-reduce:animate-none`}
         >
-          {Array.from({ length: 3 }, (_, index) => (
+          {Array.from({ length: 2 }, (_, index) => (
             <div
               key={index}
               className={`${adminStyles.moduleCard} grid content-start gap-4`}

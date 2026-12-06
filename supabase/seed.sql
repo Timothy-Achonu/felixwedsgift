@@ -5,8 +5,6 @@ insert into public.wedding_settings (
   partner_two_name,
   wedding_date,
   timezone,
-  ceremony_time,
-  reception_time,
   venue_name,
   venue_address,
   dress_code,
@@ -25,8 +23,6 @@ values (
   'Gift',
   '2026-12-18T14:00:00+01:00',
   'Africa/Lagos',
-  '2:00 PM',
-  '4:30 PM',
   'The Garden Estate',
   'Lagos, Nigeria',
   'Formal / Elegantly colourful',
@@ -44,8 +40,6 @@ on conflict (id) do update set
   partner_two_name = excluded.partner_two_name,
   wedding_date = excluded.wedding_date,
   timezone = excluded.timezone,
-  ceremony_time = excluded.ceremony_time,
-  reception_time = excluded.reception_time,
   venue_name = excluded.venue_name,
   venue_address = excluded.venue_address,
   dress_code = excluded.dress_code,
@@ -58,11 +52,3 @@ on conflict (id) do update set
   details_heading = excluded.details_heading,
   is_published = excluded.is_published,
   updated_at = now();
-
-insert into public.schedule_items (time_label, title, description, sort_order)
-values
-  ('2:00 PM', 'Ceremony', 'The vows, the rings, and the beginning of forever.', 10),
-  ('3:30 PM', 'Portraits & cocktails', 'Raise a glass while we capture a few memories.', 20),
-  ('4:30 PM', 'Reception', 'Dinner, toasts, and a room full of our favourite people.', 30),
-  ('6:00 PM', 'Dinner', 'Come hungry and save room for something sweet.', 40),
-  ('7:30 PM', 'Dancing', 'Comfortable shoes encouraged. Joy required.', 50);

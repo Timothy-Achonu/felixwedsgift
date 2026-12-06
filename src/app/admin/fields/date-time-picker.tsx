@@ -10,7 +10,11 @@ import {
 import type { RefObject } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
+import { composeDateTime, splitDateTime } from "@/lib/wedding/date-time";
+
 import { adminStyles } from "../admin-styles";
+
+export { composeDateTime, splitDateTime };
 
 const MINUTES_PER_DAY = 24 * 60;
 const MINUTES_PER_SLOT = 5;
@@ -111,20 +115,6 @@ function formatDateLabel(value: string) {
     month: "short",
     year: "numeric",
   }).format(new Date(parts.year, parts.month - 1, parts.day));
-}
-
-export function splitDateTime(value?: string | null) {
-  if (!value) return { date: "", time: "" };
-
-  const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return { date: "", time: "" };
-
-  const iso = parsed.toISOString();
-  return { date: iso.slice(0, 10), time: iso.slice(11, 16) };
-}
-
-export function composeDateTime(date: string, time: string) {
-  return date && time ? `${date}T${time}` : "";
 }
 
 function useDismissablePopover(
@@ -448,18 +438,22 @@ export function AdminDatePicker({
 export function WeddingDateTimeField({
   name,
   value,
+  timezone,
 }: {
   name: string;
   value?: string | null;
+  timezone: string;
 }) {
-  const [dateTime, setDateTime] = useState(() => splitDateTime(value));
+  const [dateTime, setDateTime] = useState(() =>
+    splitDateTime(value, timezone),
+  );
 
   return (
     <div className={adminStyles.dateTimeField}>
       <input
         type="hidden"
         name={name}
-        value={composeDateTime(dateTime.date, dateTime.time)}
+        value={composeDateTime(dateTime.date, dateTime.time, timezone)}
       />
       <AdminDatePicker
         value={dateTime.date}

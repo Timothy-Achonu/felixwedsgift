@@ -29,7 +29,7 @@ export function createSupabasePublicClient() {
         const isPublicRead =
           method === "GET" &&
           target.origin === new URL(url).origin &&
-          /^\/rest\/v1\/(wedding_settings|schedule_items|page_images|photos)$/.test(
+          /^\/rest\/v1\/(wedding_settings|page_images|photos)$/.test(
             target.pathname,
           );
         const tag = target.pathname.endsWith("/photos")

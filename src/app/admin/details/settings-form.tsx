@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 
@@ -9,18 +9,13 @@ import {
   type WeddingSettingsActionState,
 } from "../actions";
 import { adminStyles } from "../admin-styles";
-import {
-  AdminTimeSelect,
-  WeddingDateTimeField,
-} from "../fields/date-time-picker";
+import { WeddingDateTimeField } from "../fields/date-time-picker";
 
 export type WeddingSettingsFormValues = {
   partner_one_name: string;
   partner_two_name: string;
   wedding_date: string;
   timezone: string;
-  ceremony_time: string;
-  reception_time: string;
   venue_name: string;
   venue_address: string;
   dress_code: string;
@@ -40,6 +35,9 @@ type Props = {
 const initialState: WeddingSettingsActionState = {};
 
 export function WeddingSettingsForm({ settings }: Props) {
+  const [timezone, setTimezone] = useState(
+    settings?.timezone ?? "Africa/Lagos",
+  );
   const [state, formAction, isPending] = useActionState(
     saveWeddingSettings,
     initialState,
@@ -77,30 +75,16 @@ export function WeddingSettingsForm({ settings }: Props) {
             <WeddingDateTimeField
               name="wedding_date"
               value={settings?.wedding_date}
+              timezone={timezone}
             />
           </label>
           <label>
             <span>Timezone</span>
             <input
               name="timezone"
-              defaultValue={settings?.timezone ?? "Africa/Lagos"}
+              value={timezone}
+              onChange={(event) => setTimezone(event.target.value)}
               required
-            />
-          </label>
-          <label>
-            <span>Ceremony time</span>
-            <AdminTimeSelect
-              name="ceremony_time"
-              defaultValue={settings?.ceremony_time}
-              placeholder="Select time"
-            />
-          </label>
-          <label>
-            <span>Reception time</span>
-            <AdminTimeSelect
-              name="reception_time"
-              defaultValue={settings?.reception_time}
-              placeholder="Select time"
             />
           </label>
           <label>

@@ -31,7 +31,7 @@ describe("wedding content adapter", () => {
     expect(mocks.createSupabasePublicClient).not.toHaveBeenCalled();
   });
 
-  it("maps published settings and ordered schedule rows", async () => {
+  it("maps published wedding settings", async () => {
     mocks.isSupabaseConfigured.mockReturnValue(true);
     mocks.getApprovedPhotos.mockResolvedValue({ photos: [], nextCursor: null });
 
@@ -39,11 +39,6 @@ describe("wedding content adapter", () => {
       select: vi.fn(),
       eq: vi.fn(),
       maybeSingle: vi.fn(),
-    };
-    const scheduleQuery = {
-      select: vi.fn(),
-      order: vi.fn(),
-      returns: vi.fn(),
     };
     const pageImagesQuery = {
       select: vi.fn(),
@@ -58,8 +53,6 @@ describe("wedding content adapter", () => {
         partner_two_name: "Gift",
         wedding_date: "2026-12-18T14:00:00+01:00",
         timezone: "Africa/Lagos",
-        ceremony_time: "2:00 PM",
-        reception_time: "4:30 PM",
         venue_name: "The Garden Estate",
         venue_address: "Lagos, Nigeria",
         dress_code: "Formal",
@@ -74,19 +67,6 @@ describe("wedding content adapter", () => {
       error: null,
     });
 
-    scheduleQuery.select.mockReturnValue(scheduleQuery);
-    scheduleQuery.order.mockReturnValue(scheduleQuery);
-    scheduleQuery.returns.mockResolvedValue({
-      data: [
-        {
-          id: "schedule-1",
-          time_label: "2:00 PM",
-          title: "Ceremony",
-          description: "The vows.",
-        },
-      ],
-      error: null,
-    });
     pageImagesQuery.select.mockReturnValue(pageImagesQuery);
     pageImagesQuery.returns.mockResolvedValue({
       data: [
@@ -107,11 +87,7 @@ describe("wedding content adapter", () => {
 
     mocks.createSupabasePublicClient.mockReturnValue({
       from: vi.fn((table: string) =>
-        table === "wedding_settings"
-          ? settingsQuery
-          : table === "schedule_items"
-            ? scheduleQuery
-            : pageImagesQuery,
+        table === "wedding_settings" ? settingsQuery : pageImagesQuery,
       ),
     });
 
@@ -127,14 +103,6 @@ describe("wedding content adapter", () => {
     expect(wedding.hero.mobileImage.src).toBe(
       mockWeddingContent.hero.mobileImage.src,
     );
-    expect(wedding.schedule).toEqual([
-      {
-        id: "schedule-1",
-        time: "2:00 PM",
-        title: "Ceremony",
-        description: "The vows.",
-      },
-    ]);
   });
 
   it("returns not found after unpublishing instead of retaining an old ISR page", async () => {

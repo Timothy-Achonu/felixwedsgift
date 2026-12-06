@@ -58,7 +58,7 @@ export const adminStyles = {
     "wedding-display mt-4 mb-6 text-[clamp(3.5rem,11vw,7.5rem)] leading-[0.86] font-medium tracking-[-0.05em]",
   contentCopy:
     "m-0 max-w-[32rem] text-[0.9rem] leading-[1.75] text-wedding-navy/68",
-  moduleGrid: "mt-16 grid gap-4 md:grid-cols-3",
+  moduleGrid: "mt-16 grid gap-4 md:grid-cols-2",
   moduleCard:
     "min-h-60 border border-wedding-navy/16 bg-wedding-cream/52 p-5 [&>p:last-child]:m-0 [&>p:last-child]:max-w-72 [&>p:last-child]:text-[0.8rem] [&>p:last-child]:leading-[1.6] [&>p:last-child]:text-wedding-navy/64 [&>svg]:mb-10 [&>svg]:text-wedding-blue",
   moduleHeading:
@@ -81,20 +81,6 @@ export const adminStyles = {
   publishToggle:
     "flex! grid-cols-[auto_1fr] items-center gap-[0.6rem]! text-xs! tracking-normal! text-wedding-navy! normal-case!",
   publishCheckbox: "size-4! accent-wedding-navy",
-  scheduleIntro: "flex flex-wrap items-end justify-between gap-6",
-  scheduleList: "mt-12 grid gap-4",
-  scheduleCard: "border border-wedding-navy/16 bg-wedding-cream/52 p-5 md:p-6",
-  scheduleCardHeader: "flex items-start justify-between gap-4",
-  scheduleNumber: "wedding-display text-3xl leading-none text-wedding-blue",
-  scheduleControls: "flex items-center gap-2",
-  iconButton:
-    "inline-flex size-9 cursor-pointer items-center justify-center rounded-none border border-wedding-navy/22 bg-transparent text-wedding-navy transition-colors duration-180 hover:bg-wedding-navy hover:text-wedding-cream focus-visible:bg-wedding-navy focus-visible:text-wedding-cream disabled:cursor-not-allowed disabled:opacity-30",
-  scheduleForm:
-    "mt-6 grid gap-4 border-t border-wedding-navy/12 pt-5 [&_label]:grid [&_label]:gap-[0.45rem] [&_label]:text-[0.68rem] [&_label]:font-extrabold [&_label]:tracking-[0.05em] [&_label]:text-wedding-brown [&_label]:uppercase [&_input]:w-full [&_input]:rounded-none [&_input]:border [&_input]:border-wedding-navy/18 [&_input]:bg-admin-field-surface/52 [&_input]:px-[0.85rem] [&_input]:py-[0.8rem] [&_input]:text-[0.85rem] [&_input]:font-medium [&_input]:tracking-normal [&_input]:text-wedding-navy [&_input]:normal-case [&_textarea]:w-full [&_textarea]:resize-y [&_textarea]:rounded-none [&_textarea]:border [&_textarea]:border-wedding-navy/18 [&_textarea]:bg-admin-field-surface/52 [&_textarea]:px-[0.85rem] [&_textarea]:py-[0.8rem] [&_textarea]:text-[0.85rem] [&_textarea]:font-medium [&_textarea]:tracking-normal [&_textarea]:text-wedding-navy [&_textarea]:normal-case [&_input:focus]:border-wedding-blue [&_input:focus]:outline-2 [&_input:focus]:outline-offset-1 [&_input:focus]:outline-admin-focus/28 [&_textarea:focus]:border-wedding-blue [&_textarea:focus]:outline-2 [&_textarea:focus]:outline-offset-1 [&_textarea:focus]:outline-admin-focus/28",
-  scheduleEmpty:
-    "mt-12 border border-dashed border-wedding-navy/24 p-8 text-sm leading-7 text-wedding-navy/68",
-  scheduleActions:
-    "flex flex-wrap items-center justify-between gap-4 border-t border-wedding-navy/12 pt-4",
   pickerField: "relative min-w-0",
   pickerTrigger:
     "flex min-h-[2.75rem] w-full cursor-pointer items-center gap-2 rounded-none border border-wedding-navy/18 bg-admin-field-surface/52 px-[0.85rem] py-[0.8rem] text-left text-[0.85rem] font-medium normal-case text-wedding-navy transition-colors hover:border-wedding-blue focus-visible:border-wedding-blue focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-admin-focus/28",

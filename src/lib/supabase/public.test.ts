@@ -17,10 +17,10 @@ describe("anonymous public content fetches", () => {
       .spyOn(globalThis, "fetch")
       .mockImplementation(async () => Response.json([]));
     const client = createSupabasePublicClient();
-    for (const table of ["wedding_settings", "schedule_items", "page_images"]) {
+    for (const table of ["wedding_settings", "page_images"]) {
       await client.from(table).select("*");
     }
-    expect(request).toHaveBeenCalledTimes(3);
+    expect(request).toHaveBeenCalledTimes(2);
     for (const [, options] of request.mock.calls) {
       expect(options).toMatchObject({
         cache: "force-cache",

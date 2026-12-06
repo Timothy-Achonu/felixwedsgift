@@ -10,8 +10,7 @@ import { adminStyles } from "./admin-styles";
 import { AdminNavigation } from "./admin-navigation";
 import { AdminSectionContent } from "./admin-section-content";
 
-type ActiveSection =
-  "overview" | "details" | "schedule" | "page-images" | "photos";
+type ActiveSection = "overview" | "details" | "page-images" | "photos";
 
 export async function AdminShell({
   activeSection,

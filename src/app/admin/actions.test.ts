@@ -20,12 +20,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-import {
-  deleteScheduleItem,
-  moveScheduleItem,
-  saveScheduleItem,
-  saveWeddingSettings,
-} from "./actions";
+import { saveWeddingSettings } from "./actions";
 
 function form(values: Record<string, string>) {
   const data = new FormData();
@@ -63,9 +58,6 @@ describe("admin content cache invalidation", () => {
         [
           "partner_one_name",
           "partner_two_name",
-          "timezone",
-          "ceremony_time",
-          "reception_time",
           "venue_name",
           "venue_address",
           "dress_code",
@@ -80,7 +72,8 @@ describe("admin content cache invalidation", () => {
       );
       const data = form({
         ...values,
-        wedding_date: "2026-12-18T14:00:00Z",
+        wedding_date: "2026-12-18T13:00:00.000Z",
+        timezone: "Africa/Lagos",
         ...(published ? { is_published: "on" } : {}),
       });
       await expect(saveWeddingSettings({}, data)).rejects.toThrow(
@@ -90,67 +83,32 @@ describe("admin content cache invalidation", () => {
     },
   );
 
-  it.each(["", "existing-item"])(
-    "invalidates schedule insert/update (%s)",
-    async (id) => {
-      database();
-      await expect(
-        saveScheduleItem(
-          {},
-          form({ id, title: "Ceremony", time_label: "2 PM" }),
-        ),
-      ).rejects.toThrow("redirect:/admin/schedule?saved=1");
-      expectInvalidation();
-    },
-  );
-
-  it("invalidates a successful deletion", async () => {
-    database();
-    await expect(deleteScheduleItem(form({ id: "item" }))).rejects.toThrow(
-      "deleted=1",
-    );
-    expectInvalidation();
-  });
-
-  it.each([
-    [null, null],
-    [null, { message: "failed" }],
-    [{ message: "failed" }, null],
-  ])(
-    "invalidates reorder writes even if one fails: %j, %j",
-    async (first, second) => {
-      database([first, second]);
-      await expect(
-        moveScheduleItem(
-          form({
-            id: "a",
-            adjacent_id: "b",
-            direction: "up",
-            sort_order: "2",
-            adjacent_sort_order: "1",
-          }),
-        ),
-      ).rejects.toThrow("redirect:/admin/schedule?");
-      expectInvalidation();
-    },
-  );
-
   it("does not invalidate failed or invalid saves", async () => {
     database([{ message: "failed" }]);
-    expect(
-      await saveScheduleItem(
-        {},
-        form({ title: "Ceremony", time_label: "2 PM" }),
-      ),
-    ).toHaveProperty("error");
-    expect(await saveScheduleItem({}, form({}))).toHaveProperty("error");
+    const failedSave = form({
+      partner_one_name: "Felix",
+      partner_two_name: "Gift",
+      wedding_date: "2026-12-18T13:00:00.000Z",
+      timezone: "Africa/Lagos",
+      venue_name: "The Garden Estate",
+      venue_address: "Lagos, Nigeria",
+      dress_code: "Formal",
+      directions_url: "https://example.com/directions",
+      hero_eyebrow: "With full hearts",
+      hero_message: "We are getting married",
+      story_heading: "Our story",
+      story_introduction: "An introduction.",
+      story_body: "A story.",
+      details_heading: "Meet us in Lagos",
+    });
+    expect(await saveWeddingSettings({}, failedSave)).toHaveProperty("error");
     expect(await saveWeddingSettings({}, form({}))).toHaveProperty("error");
     expect(mocks.updateTag).not.toHaveBeenCalled();
   });
 
   it("does not mutate or invalidate when authorization fails", async () => {
     mocks.requireAdmin.mockRejectedValue(new Error("unauthorized"));
-    await expect(deleteScheduleItem(form({ id: "item" }))).rejects.toThrow(
+    await expect(saveWeddingSettings({}, form({}))).rejects.toThrow(
       "unauthorized",
     );
     expect(mocks.createClient).not.toHaveBeenCalled();

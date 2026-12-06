@@ -1,6 +1,6 @@
 import { adminStyles } from "./admin-styles";
 import { AdminShell } from "./admin-shell";
-import { CalendarDays, Camera, Settings } from "lucide-react";
+import { Camera, Settings } from "lucide-react";
 import Link from "next/link";
 
 const overviewModules = [
@@ -11,14 +11,6 @@ const overviewModules = [
     description: "Names, date, venue, story, and details.",
     href: "/admin/details",
     actionLabel: "Edit wedding details",
-  },
-  {
-    icon: CalendarDays,
-    label: "Schedule",
-    status: "Available now",
-    description: "Shape the order of joy for the celebration.",
-    href: "/admin/schedule",
-    actionLabel: "Open schedule",
   },
   {
     icon: Camera,
@@ -42,8 +34,8 @@ export default async function AdminPage() {
             thoughtfully held.
           </h1>
           <p className={adminStyles.contentCopy}>
-            Your workspace is ready. Manage the wedding details and schedule
-            here, including guest photo review and approval.
+            Your workspace is ready. Manage the wedding details and guest
+            photographs here, including review and approval.
           </p>
         </div>
 

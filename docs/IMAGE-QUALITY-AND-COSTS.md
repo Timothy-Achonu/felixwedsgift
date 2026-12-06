@@ -26,17 +26,16 @@ cover a 92svh-tall frame. Its desktop and phone sources use their own framing.
 
 ## Two independent caches
 
-The anonymous, server-only Supabase client caches reads of published settings,
-schedule items, and page images for one hour using the `wedding-content` tag.
+The anonymous, server-only Supabase client caches reads of published settings
+and page images for one hour using the `wedding-content` tag.
 It does not forward admin cookies or cache authenticated reads, authorization,
 Cloudinary verification, or mutations. RLS remains in force. Unpublished content
 returns 404 rather than a rendering failure that could retain an old ISR page.
 
 Image-save route handlers expire the tag immediately with
-`revalidateTag(tag, { expire: 0 })`. Settings and schedule server actions use
-`updateTag(tag)`. Both public routes (`/` and `/gallery`, including metadata) are
-revalidated. Reordering invalidates after each successful write, even if its
-other write fails. Already-open visitor tabs are not pushed live updates.
+`revalidateTag(tag, { expire: 0 })`. Wedding settings actions use
+`updateTag(tag)`. Both public routes (`/` and `/gallery`, including metadata)
+are revalidated. Already-open visitor tabs are not pushed live updates.
 
 The Vercel image cache stores **image bytes**, with a 31-day minimum TTL (a longer
 upstream cache lifetime may take precedence). Cached delivery avoids another
@@ -115,7 +114,7 @@ measured target, not a guarantee.
    image cache headers. Repeat the exact URL with browser caching disabled to
    distinguish a Vercel hit from a browser hit. Test a fresh browser as well.
 4. Warm both public routes and metadata, then save an image, focal position,
-   description, settings, schedule changes, and publish/unpublish. The next fresh
+   description, settings, and publish/unpublish. The next fresh
    request must reflect each save; unpublishing must return 404. Test unauthorized,
    failed, and conflicting writes. Do not mutate live wedding content for testing.
 5. Record provider usage and cache headers before/after rollout. Replacing a photo

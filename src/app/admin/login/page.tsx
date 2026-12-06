@@ -28,7 +28,7 @@ export default async function AdminLoginPage() {
           Welcome back.
         </h1>
         <p className={adminStyles.authIntro}>
-          Sign in to care for the details, schedule, and memories of the day.
+          Sign in to care for the wedding details and photographs.
         </p>
         {configured ? (
           <AdminLoginForm />

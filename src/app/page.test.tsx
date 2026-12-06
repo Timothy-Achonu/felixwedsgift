@@ -26,9 +26,6 @@ describe("home page", () => {
       screen.getByRole("heading", { name: "Meet us in Lagos" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "A day made for remembering" }),
-    ).toBeInTheDocument();
-    expect(
       screen.getByRole("heading", { name: "Add your moments to ours." }),
     ).toBeInTheDocument();
     expect(

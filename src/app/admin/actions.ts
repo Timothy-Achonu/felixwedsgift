@@ -6,6 +6,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/auth/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { weddingContentTag } from "@/lib/wedding/cache";
+import { isValidTimeZone } from "@/lib/wedding/date-time";
 
 function invalidateWeddingContent() {
   updateTag(weddingContentTag);
@@ -34,8 +35,6 @@ export async function saveWeddingSettings(
     "partner_two_name",
     "wedding_date",
     "timezone",
-    "ceremony_time",
-    "reception_time",
     "venue_name",
     "venue_address",
     "dress_code",
@@ -51,6 +50,10 @@ export async function saveWeddingSettings(
   const values = Object.fromEntries(
     fields.map((field) => [field, String(formData.get(field) ?? "").trim()]),
   );
+
+  if (!isValidTimeZone(values.timezone)) {
+    return { error: "Please enter a valid timezone." };
+  }
 
   const missingField = fields.find((field) => !values[field]);
   if (missingField) {
@@ -81,100 +84,4 @@ export async function saveWeddingSettings(
 
   invalidateWeddingContent();
   redirect("/admin/details?saved=1");
-}
-
-type ScheduleActionState = { error?: string };
-
-function scheduleValue(formData: FormData, name: string) {
-  return String(formData.get(name) ?? "").trim();
-}
-
-export async function saveScheduleItem(
-  _previousState: ScheduleActionState,
-  formData: FormData,
-): Promise<ScheduleActionState> {
-  await requireAdmin();
-
-  const title = scheduleValue(formData, "title");
-  const timeLabel = scheduleValue(formData, "time_label");
-  const description = scheduleValue(formData, "description");
-  const id = scheduleValue(formData, "id");
-  const sortOrder = Number.parseInt(scheduleValue(formData, "sort_order"), 10);
-
-  if (!title || !timeLabel) {
-    return { error: "Add a time and title for this schedule entry." };
-  }
-
-  const supabase = await createSupabaseServerClient();
-  const payload = {
-    time_label: timeLabel,
-    title,
-    description: description || null,
-    sort_order: Number.isFinite(sortOrder) ? sortOrder : 0,
-    updated_at: new Date().toISOString(),
-  };
-  const query = id
-    ? supabase.from("schedule_items").update(payload).eq("id", id)
-    : supabase.from("schedule_items").insert(payload);
-  const { error } = await query;
-
-  if (error) {
-    return { error: "We could not save this schedule entry. Try again." };
-  }
-
-  invalidateWeddingContent();
-  redirect("/admin/schedule?saved=1");
-}
-
-export async function deleteScheduleItem(formData: FormData) {
-  await requireAdmin();
-  const id = scheduleValue(formData, "id");
-  if (!id) redirect("/admin/schedule");
-
-  const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.from("schedule_items").delete().eq("id", id);
-  if (error) redirect("/admin/schedule?error=delete");
-  invalidateWeddingContent();
-  redirect("/admin/schedule?deleted=1");
-}
-
-export async function moveScheduleItem(formData: FormData) {
-  await requireAdmin();
-  const id = scheduleValue(formData, "id");
-  const direction = scheduleValue(formData, "direction");
-  const currentOrder = Number.parseInt(
-    scheduleValue(formData, "sort_order"),
-    10,
-  );
-  const adjacentOrder = Number.parseInt(
-    scheduleValue(formData, "adjacent_sort_order"),
-    10,
-  );
-  const adjacentId = scheduleValue(formData, "adjacent_id");
-
-  if (
-    !id ||
-    !adjacentId ||
-    !["up", "down"].includes(direction) ||
-    !Number.isFinite(currentOrder) ||
-    !Number.isFinite(adjacentOrder)
-  ) {
-    redirect("/admin/schedule");
-  }
-
-  const supabase = await createSupabaseServerClient();
-  const first = await supabase
-    .from("schedule_items")
-    .update({ sort_order: adjacentOrder, updated_at: new Date().toISOString() })
-    .eq("id", id);
-  // Invalidate each committed write: the second update may fail or throw.
-  if (!first.error) invalidateWeddingContent();
-  const second = await supabase
-    .from("schedule_items")
-    .update({ sort_order: currentOrder, updated_at: new Date().toISOString() })
-    .eq("id", adjacentId);
-  if (!second.error) invalidateWeddingContent();
-
-  if (first.error || second.error) redirect("/admin/schedule?error=reorder");
-  redirect("/admin/schedule?reordered=1");
 }

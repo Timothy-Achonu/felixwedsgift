@@ -12,20 +12,15 @@ describe("admin overview", () => {
   it("marks implemented modules as available and links to their pages", async () => {
     render(await AdminPage());
 
-    expect(screen.getAllByText("Available now")).toHaveLength(3);
+    expect(screen.getAllByText("Available now")).toHaveLength(2);
     expect(
       screen.getByText(
-        "Your workspace is ready. Manage the wedding details and schedule here, including guest photo review and approval.",
+        "Your workspace is ready. Manage the wedding details and guest photographs here, including review and approval.",
       ),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("link", { name: "Edit wedding details" }),
     ).toHaveAttribute("href", "/admin/details");
-    expect(screen.getByRole("link", { name: "Open schedule" })).toHaveAttribute(
-      "href",
-      "/admin/schedule",
-    );
-
     const photoCard = screen.getByRole("heading", {
       name: "Photo moderation",
     }).parentElement;

@@ -11,12 +11,7 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 
-export type AdminSectionId =
-  | "overview"
-  | "details"
-  | "schedule"
-  | "page-images"
-  | "photos";
+export type AdminSectionId = "overview" | "details" | "page-images" | "photos";
 
 type AdminNavigationTransition = {
   isPending: boolean;
@@ -34,9 +29,8 @@ export function AdminNavigationTransitionProvider({
 }) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
-  const [pendingSection, setPendingSection] = useOptimistic<AdminSectionId | null>(
-    null,
-  );
+  const [pendingSection, setPendingSection] =
+    useOptimistic<AdminSectionId | null>(null);
 
   const navigate = useCallback(
     (href: string, section: AdminSectionId) => {

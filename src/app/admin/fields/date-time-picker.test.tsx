@@ -21,7 +21,7 @@ describe("admin date and time controls", () => {
   });
 
   it("submits the selected time as the existing human-readable field value", () => {
-    render(<AdminTimeSelect name="ceremony_time" defaultValue="2:00 PM" />);
+    render(<AdminTimeSelect name="event_time" defaultValue="2:00 PM" />);
 
     fireEvent.click(screen.getByRole("button", { name: /2:00 PM/i }));
     fireEvent.click(screen.getByRole("option", { name: "3:00 PM" }));
@@ -29,7 +29,7 @@ describe("admin date and time controls", () => {
     expect(screen.getByRole("button", { name: /3:00 PM/i })).toBeVisible();
     expect(screen.getByDisplayValue("3:00 PM")).toHaveAttribute(
       "name",
-      "ceremony_time",
+      "event_time",
     );
   });
 
@@ -51,10 +51,12 @@ describe("admin date and time controls", () => {
   });
 
   it("keeps the existing datetime-local submission shape", () => {
-    expect(splitDateTime("2026-12-18T14:00:00+01:00")).toEqual({
+    expect(splitDateTime("2026-12-18T14:00:00+01:00", "Africa/Lagos")).toEqual({
       date: "2026-12-18",
-      time: "13:00",
+      time: "14:00",
     });
-    expect(composeDateTime("2026-12-18", "13:00")).toBe("2026-12-18T13:00");
+    expect(composeDateTime("2026-12-18", "14:00", "Africa/Lagos")).toBe(
+      "2026-12-18T13:00:00.000Z",
+    );
   });
 });

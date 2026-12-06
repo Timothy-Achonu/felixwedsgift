@@ -8,14 +8,16 @@ import { getApprovedPhotos } from "@/lib/photos/public";
 
 import { mockWeddingContent } from "./mock-wedding";
 import { pagePhoto, type PageImageRow } from "./page-images";
+import {
+  formatWeddingDateLabel,
+  formatWeddingTimeLabel,
+} from "@/lib/wedding/date-time";
 
 type WeddingSettingsRow = {
   partner_one_name: string;
   partner_two_name: string;
   wedding_date: string;
   timezone: string;
-  ceremony_time: string;
-  reception_time: string;
   venue_name: string;
   venue_address: string;
   dress_code: string;
@@ -28,22 +30,6 @@ type WeddingSettingsRow = {
   details_heading: string;
 };
 
-type ScheduleItemRow = {
-  id: string;
-  time_label: string;
-  title: string;
-  description: string | null;
-};
-
-function formatWeddingDate(date: string, timezone: string) {
-  return new Intl.DateTimeFormat("en-GB", {
-    day: "numeric",
-    month: "long",
-    timeZone: timezone,
-    year: "numeric",
-  }).format(new Date(date));
-}
-
 export async function getWeddingContent(): Promise<WeddingContent> {
   if (!isSupabaseConfigured()) {
     return mockWeddingContent;
@@ -53,7 +39,7 @@ export async function getWeddingContent(): Promise<WeddingContent> {
   const { data: settings, error: settingsError } = await supabase
     .from("wedding_settings")
     .select(
-      "partner_one_name, partner_two_name, wedding_date, timezone, ceremony_time, reception_time, venue_name, venue_address, dress_code, directions_url, hero_eyebrow, hero_message, story_heading, story_introduction, story_body, details_heading",
+      "partner_one_name, partner_two_name, wedding_date, timezone, venue_name, venue_address, dress_code, directions_url, hero_eyebrow, hero_message, story_heading, story_introduction, story_body, details_heading",
     )
     .eq("id", 1)
     .eq("is_published", true)
@@ -68,19 +54,6 @@ export async function getWeddingContent(): Promise<WeddingContent> {
   if (!settings) {
     // A deliberate unpublish must render a 404, not fail ISR and retain an old page.
     notFound();
-  }
-
-  const { data: schedule, error: scheduleError } = await supabase
-    .from("schedule_items")
-    .select("id, time_label, title, description")
-    .order("sort_order", { ascending: true })
-    .order("created_at", { ascending: true })
-    .returns<ScheduleItemRow[]>();
-
-  if (scheduleError) {
-    throw new Error("Unable to load the wedding schedule.", {
-      cause: scheduleError,
-    });
   }
 
   const { data: pageImages, error: pageImagesError } = await supabase
@@ -109,7 +82,7 @@ export async function getWeddingContent(): Promise<WeddingContent> {
       partnerTwo: settings.partner_two_name,
     },
     weddingDate: settings.wedding_date,
-    weddingDateLabel: formatWeddingDate(
+    weddingDateLabel: formatWeddingDateLabel(
       settings.wedding_date,
       settings.timezone,
     ),
@@ -135,20 +108,16 @@ export async function getWeddingContent(): Promise<WeddingContent> {
     details: {
       ...mockWeddingContent.details,
       heading: settings.details_heading,
-      ceremonyTime: settings.ceremony_time,
-      receptionTime: settings.reception_time,
+      ceremonyTime: formatWeddingTimeLabel(
+        settings.wedding_date,
+        settings.timezone,
+      ),
       venueName: settings.venue_name,
       venueAddress: settings.venue_address,
       dressCode: settings.dress_code,
       directionsUrl: settings.directions_url,
       image: images.get("venue") ?? mockWeddingContent.details.image,
     },
-    schedule: (schedule ?? []).map((item) => ({
-      id: item.id,
-      time: item.time_label,
-      title: item.title,
-      ...(item.description ? { description: item.description } : {}),
-    })),
     gallery,
   };
 }

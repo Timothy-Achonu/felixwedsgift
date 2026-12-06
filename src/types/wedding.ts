@@ -12,13 +12,6 @@ export type WeddingPhoto = {
   focalY?: number;
 };
 
-export type ScheduleItem = {
-  id: string;
-  time: string;
-  title: string;
-  description?: string;
-};
-
 export type WeddingContent = {
   isMock: boolean;
   couple: {
@@ -43,13 +36,11 @@ export type WeddingContent = {
   details: {
     heading: string;
     ceremonyTime: string;
-    receptionTime: string;
     venueName: string;
     venueAddress: string;
     dressCode: string;
     directionsUrl: string;
     image: WeddingPhoto;
   };
-  schedule: ScheduleItem[];
   gallery: WeddingPhoto[];
 };
