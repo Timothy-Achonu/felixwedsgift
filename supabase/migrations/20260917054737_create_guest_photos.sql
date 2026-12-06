@@ -171,3 +171,5 @@ $$;
 
 revoke all on function public.reserve_photo_uploads(uuid, text, text, jsonb) from public, anon, authenticated;
 grant execute on function public.reserve_photo_uploads(uuid, text, text, jsonb) to service_role;
+
+;
