@@ -1,6 +1,7 @@
 "use client";
 
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
+import { RefreshCw } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
@@ -56,29 +57,43 @@ function PhotoModerationStatus({
 
   return (
     <>
-      <nav className="mt-10 flex flex-wrap gap-2" aria-label="Photo status">
-        {statuses.map((item) => (
-          <Link
-            key={item}
-            href={`/admin/photos?status=${item}`}
-            className={`${adminStyles.secondaryButton} ${status === item ? adminStyles.secondaryButtonActive : ""}`}
-            aria-current={status === item ? "page" : undefined}
-            onClick={(event) => {
-              if (
-                event.button === 0 &&
-                !event.metaKey &&
-                !event.ctrlKey &&
-                !event.shiftKey &&
-                !event.altKey
-              ) {
-                selectStatus(item);
-              }
-            }}
-          >
-            {item.toLowerCase()}
-          </Link>
-        ))}
-      </nav>
+      <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
+        <nav className="flex flex-wrap gap-2" aria-label="Photo status">
+          {statuses.map((item) => (
+            <Link
+              key={item}
+              href={`/admin/photos?status=${item}`}
+              className={`${adminStyles.secondaryButton} ${status === item ? adminStyles.secondaryButtonActive : ""}`}
+              aria-current={status === item ? "page" : undefined}
+              onClick={(event) => {
+                if (
+                  event.button === 0 &&
+                  !event.metaKey &&
+                  !event.ctrlKey &&
+                  !event.shiftKey &&
+                  !event.altKey
+                ) {
+                  selectStatus(item);
+                }
+              }}
+            >
+              {item.toLowerCase()}
+            </Link>
+          ))}
+        </nav>
+        <button
+          type="button"
+          className={adminStyles.secondaryButton}
+          disabled={query.isFetching}
+          onClick={() => void query.refetch()}
+        >
+          <RefreshCw
+            aria-hidden="true"
+            className={`mr-2 inline size-4 ${query.isRefetching ? "animate-spin motion-reduce:animate-none" : ""}`}
+          />
+          {query.isRefetching ? "Refreshing..." : "Refresh photos"}
+        </button>
+      </div>
 
       {query.isPending ? <AdminSkeleton kind="photos" /> : null}
       {query.isError && !query.data ? (
