@@ -18,6 +18,8 @@
     "format:check": "prettier . --check",
     "test": "vitest run",
     "test:watch": "vitest",
+    "images:estimate": "node scripts/estimate-image-capacity.mjs",
+    "gallery:load": "node scripts/gallery-load.mjs",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test"
   },
   "dependencies": {

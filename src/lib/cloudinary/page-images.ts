@@ -31,6 +31,7 @@ function signature(parameters: Record<string, string>, secret: string) {
 export function signedPageImageUpload() {
   const { cloudName, apiKey, apiSecret } = credentials();
   const parameters = {
+    allowed_formats: "jpg,png,webp",
     overwrite: "false",
     public_id: `wedding/page/${randomUUID()}`,
     timestamp: String(Math.floor(Date.now() / 1000)),

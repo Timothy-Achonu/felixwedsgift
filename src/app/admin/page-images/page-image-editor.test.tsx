@@ -57,6 +57,7 @@ function uploadResponses() {
       Response.json({
         cloudName: "example",
         apiKey: "key",
+        allowed_formats: "jpg,png,webp",
         overwrite: "false",
         public_id: saved.cloudinary_public_id,
         timestamp: "1",
@@ -106,6 +107,7 @@ describe("original-preserving page image editor", () => {
     await screen.findByText(/Image saved/);
     const body = request.mock.calls[1][1]?.body as FormData;
     const uploaded = body.get("file") as File;
+    expect(body.get("allowed_formats")).toBe("jpg,png,webp");
     expect(uploaded.name).toBe(original.name);
     expect(uploaded.size).toBe(original.size);
     expect(uploaded.type).toBe(original.type);
@@ -139,7 +141,10 @@ describe("original-preserving page image editor", () => {
       expectedPublicId: saved.cloudinary_public_id,
       focalX: 0.8,
     });
-    expect(screen.getByRole("img")).toHaveAttribute("src", saved.secure_url);
+    expect(screen.getByRole("img")).toHaveAttribute(
+      "src",
+      expect.stringContaining(encodeURIComponent(saved.secure_url)),
+    );
   });
 
   it("requests compensating cleanup when the upload succeeds but saving fails", async () => {

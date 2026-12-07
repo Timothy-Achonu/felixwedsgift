@@ -206,9 +206,7 @@ export function PhotoModeration({
 
       if (updates.length) commitUpdates(updates);
       if (operation === "delete" && successfulIds.length) {
-        setRemovedIds((current) =>
-          new Set([...current, ...successfulIds]),
-        );
+        setRemovedIds((current) => new Set([...current, ...successfulIds]));
       }
       setSelected(failedIds);
 
@@ -352,6 +350,8 @@ export function PhotoModeration({
               className="aspect-4/3 w-full object-cover"
               src={`/api/admin/photos/${photo.id}/preview`}
               alt={photo.caption || "Guest wedding photograph"}
+              loading="lazy"
+              decoding="async"
             />
             <div className="mt-4 flex justify-between gap-3 text-xs">
               <strong>{photo.status}</strong>

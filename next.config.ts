@@ -8,8 +8,8 @@ const nextConfig: NextConfig = {
   images: {
     qualities: [75, 85],
     formats: ["image/webp"],
-    deviceSizes: [640, 960, 1440, 1920, 2880, 3840],
-    imageSizes: [320],
+    deviceSizes: [640, 960, 1280, 1920, 3840],
+    imageSizes: [320, 480],
     // Replacements receive new URLs; tags invalidate metadata, not image bytes.
     minimumCacheTTL: 31 * 24 * 60 * 60,
     remotePatterns: [

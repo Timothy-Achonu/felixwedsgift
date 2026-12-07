@@ -9,13 +9,13 @@ import { getApprovedPhotos } from "@/lib/photos/public";
 import { getPublicWeddingMetadata } from "@/lib/wedding/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const wedding = await getWeddingContent();
+  const wedding = await getWeddingContent({ includeGallery: false });
 
   return getPublicWeddingMetadata(wedding, "gallery");
 }
 
 export default async function GalleryPage() {
-  const wedding = await getWeddingContent();
+  const wedding = await getWeddingContent({ includeGallery: false });
   const gallery = wedding.isMock
     ? { photos: wedding.gallery, nextCursor: null }
     : await getApprovedPhotos(24);

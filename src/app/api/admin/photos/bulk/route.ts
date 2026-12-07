@@ -1,5 +1,10 @@
 import { maximumPhotoBulkBatchSize } from "@/lib/photos/constants";
-import { moderatePhoto, removePhoto } from "@/lib/photos/moderation";
+import {
+  invalidateAdminPhotoPages,
+  invalidatePhotoPages,
+  moderatePhoto,
+  removePhoto,
+} from "@/lib/photos/moderation";
 
 export async function POST(request: Request) {
   let input: { action?: unknown; photos?: unknown };
@@ -31,19 +36,23 @@ export async function POST(request: Request) {
   )
     return Response.json({ error: "Invalid bulk request." }, { status: 400 });
   const results = [];
+  let publicChanged = false;
+  let changed = false;
   for (const photo of photos) {
     try {
       const result =
         input.action === "delete"
-          ? await removePhoto(
-              photo.id as string,
-              photo.revision as number,
-            )
+          ? await removePhoto(photo.id as string, photo.revision as number, {
+              invalidate: false,
+            })
           : await moderatePhoto(
               photo.id as string,
               input.action,
               photo.revision as number,
+              { invalidate: false },
             );
+      publicChanged ||= result.publicChanged === true;
+      changed ||= result.changed === true;
       results.push({
         id: photo.id,
         ...result,
@@ -53,12 +62,12 @@ export async function POST(request: Request) {
         id: photo.id,
         ok: false,
         error:
-          input.action === "delete"
-            ? "Deletion failed."
-            : "Moderation failed.",
+          input.action === "delete" ? "Deletion failed." : "Moderation failed.",
       });
     }
   }
+  if (publicChanged) invalidatePhotoPages();
+  else if (changed) invalidateAdminPhotoPages();
   return Response.json(
     { results },
     { status: results.every((item) => item.ok) ? 200 : 207 },

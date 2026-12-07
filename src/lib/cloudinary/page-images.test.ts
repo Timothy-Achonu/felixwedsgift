@@ -18,10 +18,11 @@ describe("Cloudinary page-image requests", () => {
     const signed = signedPageImageUpload();
     const expected = createHash("sha1")
       .update(
-        `overwrite=false&public_id=${signed.public_id}&timestamp=${signed.timestamp}example-secret`,
+        `allowed_formats=jpg,png,webp&overwrite=false&public_id=${signed.public_id}&timestamp=${signed.timestamp}example-secret`,
       )
       .digest("hex");
 
+    expect(signed.allowed_formats).toBe("jpg,png,webp");
     expect(signed.public_id).toMatch(/^wedding\/page\/[0-9a-f-]{36}$/);
     expect(signed.signature).toBe(expected);
     expect(signed).not.toHaveProperty("apiSecret");
