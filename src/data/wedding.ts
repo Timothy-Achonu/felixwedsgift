@@ -30,7 +30,9 @@ type WeddingSettingsRow = {
   details_heading: string;
 };
 
-export async function getWeddingContent(): Promise<WeddingContent> {
+export async function getWeddingContent(
+  options: { includeGallery?: boolean } = {},
+): Promise<WeddingContent> {
   if (!isSupabaseConfigured()) {
     return mockWeddingContent;
   }
@@ -72,7 +74,10 @@ export async function getWeddingContent(): Promise<WeddingContent> {
   const images = new Map(
     (pageImages ?? []).map((row) => [row.slot, pagePhoto(row)]),
   );
-  const { photos: gallery } = await getApprovedPhotos(5);
+  const { photos: gallery } =
+    options.includeGallery === false
+      ? { photos: [] }
+      : await getApprovedPhotos(5);
 
   return {
     ...mockWeddingContent,

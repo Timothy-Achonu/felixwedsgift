@@ -5,13 +5,15 @@ import { revalidatePath, updateTag } from "next/cache";
 
 import { requireAdmin } from "@/lib/auth/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { weddingContentTag } from "@/lib/wedding/cache";
+import { weddingContentTag, weddingGalleryTag } from "@/lib/wedding/cache";
 import { isValidTimeZone } from "@/lib/wedding/date-time";
 
 function invalidateWeddingContent() {
   updateTag(weddingContentTag);
+  updateTag(weddingGalleryTag);
   revalidatePath("/");
   revalidatePath("/gallery");
+  revalidatePath("/api/gallery/photos");
 }
 
 export type WeddingSettingsActionState = {

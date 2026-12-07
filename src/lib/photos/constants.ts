@@ -5,6 +5,7 @@ export const guestPhotoMimeTypes = [
 ] as const;
 export const maximumGuestPhotoBytes = 10_000_000;
 export const maximumGuestPhotoDimension = 8192;
+export const minimumGuestPhotoDimension = 1;
 export const maximumGuestPhotoBatch = 50;
 export const maximumPhotoBulkBatchSize = 24;
 export const guestPhotoUploadConcurrency = 4;

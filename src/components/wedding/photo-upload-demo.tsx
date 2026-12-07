@@ -27,6 +27,7 @@ import {
   maximumGuestPhotoBatch,
   maximumGuestPhotoBytes,
   maximumGuestPhotoDimension,
+  minimumGuestPhotoDimension,
   maximumPhotoCaptionLength,
 } from "@/lib/photos/constants";
 import { runWithConcurrency } from "@/lib/photos/run-with-concurrency";
@@ -44,6 +45,7 @@ type Authorization = {
   cloudName: string;
   apiKey: string;
   overwrite: boolean;
+  allowed_formats: string;
   public_id: string;
   timestamp: number;
   signature: string;
@@ -86,6 +88,7 @@ function uploadFile(
     body.set("file", preview.file, preview.file.name);
     body.set("api_key", authorization.apiKey);
     body.set("overwrite", String(authorization.overwrite));
+    body.set("allowed_formats", authorization.allowed_formats);
     body.set("public_id", authorization.public_id);
     body.set("timestamp", String(authorization.timestamp));
     body.set("type", authorization.type);
@@ -98,20 +101,23 @@ const desktopSuccessQuery = "(min-width: 640px)";
 
 function useSuccessPresentation(open: boolean) {
   const [isDesktop, setIsDesktop] = useState(false);
-  const locked = useRef<"modal" | "bottom-sheet" | null>(null);
+  const [locked, setLocked] = useState<"modal" | "bottom-sheet" | null>(null);
 
   useEffect(() => {
     const media = window.matchMedia(desktopSuccessQuery);
-    const sync = () => setIsDesktop(media.matches);
+    const sync = () => {
+      setIsDesktop(media.matches);
+      setLocked((current) =>
+        open ? (current ?? (media.matches ? "modal" : "bottom-sheet")) : null,
+      );
+    };
     sync();
     media.addEventListener("change", sync);
     return () => media.removeEventListener("change", sync);
-  }, []);
+  }, [open]);
 
   const live = isDesktop ? "modal" : "bottom-sheet";
-  if (open) locked.current ??= live;
-  else locked.current = null;
-  return locked.current ?? live;
+  return open ? (locked ?? live) : live;
 }
 
 function SuccessCopy({
@@ -392,8 +398,8 @@ export function PhotoUploadDemo() {
       try {
         const { width, height } = await imageDimensions(file);
         if (
-          width < 1 ||
-          height < 1 ||
+          width < minimumGuestPhotoDimension ||
+          height < minimumGuestPhotoDimension ||
           width > maximumGuestPhotoDimension ||
           height > maximumGuestPhotoDimension
         ) {

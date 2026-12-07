@@ -7,7 +7,24 @@ import {
   guestPhotoMimeTypes,
   maximumGuestPhotoBytes,
   maximumGuestPhotoDimension,
+  minimumGuestPhotoDimension,
 } from "@/lib/photos/constants";
+
+const defaultGuestPhotoFolder = "wedding/guest";
+
+export function getGuestPhotoFolder() {
+  const folder = env.CLOUDINARY_GUEST_PHOTO_FOLDER ?? defaultGuestPhotoFolder;
+  if (!/^[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*$/.test(folder)) {
+    throw new Error("CLOUDINARY_GUEST_PHOTO_FOLDER is invalid.");
+  }
+  return folder;
+}
+
+function assertGuestPhotoPublicId(publicId: string) {
+  if (!new RegExp(`^${getGuestPhotoFolder()}/[0-9a-f-]{36}$`).test(publicId)) {
+    throw new Error("Invalid guest-photo asset ID.");
+  }
+}
 
 function configuredCloudinary() {
   const cloud_name = env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
@@ -21,9 +38,11 @@ function configuredCloudinary() {
 }
 
 export function signGuestPhotoUpload(publicId: string) {
+  assertGuestPhotoPublicId(publicId);
   const { cloud_name, api_key, api_secret } = configuredCloudinary();
   const timestamp = Math.floor(Date.now() / 1000);
   const parameters = {
+    allowed_formats: "jpg,png,webp",
     overwrite: false,
     public_id: publicId,
     timestamp,
@@ -39,9 +58,7 @@ export function signGuestPhotoUpload(publicId: string) {
 
 export async function verifyGuestPhoto(publicId: string) {
   configuredCloudinary();
-  if (!/^wedding\/guest\/[0-9a-f-]{36}$/.test(publicId)) {
-    throw new Error("Invalid guest-photo asset ID.");
-  }
+  assertGuestPhotoPublicId(publicId);
   const asset = await cloudinary.api.resource(publicId, {
     resource_type: "image",
     type: "authenticated",
@@ -54,10 +71,12 @@ export async function verifyGuestPhoto(publicId: string) {
     !Number.isInteger(asset.bytes) ||
     asset.bytes < 1 ||
     asset.bytes > maximumGuestPhotoBytes ||
+    typeof asset.secure_url !== "string" ||
+    !asset.secure_url.startsWith("https://") ||
     !Number.isInteger(asset.width) ||
     !Number.isInteger(asset.height) ||
-    asset.width < 1 ||
-    asset.height < 1 ||
+    asset.width < minimumGuestPhotoDimension ||
+    asset.height < minimumGuestPhotoDimension ||
     asset.width > maximumGuestPhotoDimension ||
     asset.height > maximumGuestPhotoDimension ||
     (typeof asset.pages === "number" && asset.pages > 1)

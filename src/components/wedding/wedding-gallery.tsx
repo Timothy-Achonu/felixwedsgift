@@ -8,6 +8,58 @@ import type { WeddingPhoto } from "@/types/wedding";
 
 const INITIAL_PHOTO_COUNT = 5;
 
+function GalleryPhotoImage({
+  src,
+  alt,
+  width,
+  height,
+  sizes,
+  fill = false,
+  eager = false,
+  className,
+}: {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+  sizes: string;
+  fill?: boolean;
+  eager?: boolean;
+  className?: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <div
+        role="img"
+        aria-label={alt}
+        className={
+          fill
+            ? "bg-wedding-navy/90 text-wedding-cream absolute inset-0 grid place-items-center p-6 text-center text-sm"
+            : `bg-wedding-navy/90 text-wedding-cream grid w-full place-items-center p-6 text-center text-sm ${className ?? ""}`
+        }
+        style={fill ? undefined : { aspectRatio: `${width} / ${height}` }}
+      >
+        Photograph could not be loaded.
+      </div>
+    );
+  }
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      width={fill ? undefined : width}
+      height={fill ? undefined : height}
+      fill={fill}
+      sizes={sizes}
+      quality={75}
+      loading={eager ? "eager" : "lazy"}
+      onError={() => setFailed(true)}
+      className={className}
+    />
+  );
+}
+
 type WeddingGalleryProps = {
   photos: WeddingPhoto[];
   variant: "carousel" | "wall";
@@ -146,15 +198,17 @@ export function WeddingGallery({ photos, variant }: WeddingGalleryProps) {
           onClick={() => openPhoto(index)}
         >
           {variant === "carousel" ? (
-            <Image
+            <GalleryPhotoImage
               src={photo.src}
               alt={photo.alt}
+              width={photo.width}
+              height={photo.height}
               fill
               sizes="(max-width: 640px) 82vw, (max-width: 1024px) 55vw, 42vw"
               className="object-cover transition-transform duration-600 ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover:scale-[1.025]"
             />
           ) : (
-            <Image
+            <GalleryPhotoImage
               src={photo.src}
               alt={photo.alt}
               width={photo.width}
@@ -284,12 +338,15 @@ export function WeddingGallery({ photos, variant }: WeddingGalleryProps) {
             ) : null}
 
             <div className="relative min-h-0 [&_img]:object-contain">
-              <Image
+              <GalleryPhotoImage
                 src={activePhoto.src}
                 alt={activePhoto.alt}
+                width={activePhoto.width}
+                height={activePhoto.height}
                 fill
-                priority
                 sizes="100vw"
+                eager
+                className="object-contain"
               />
             </div>
 

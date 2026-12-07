@@ -6,6 +6,10 @@ export const serverEnvironmentSchema = {
   SUPABASE_SECRET_KEY: z.string().startsWith("sb_secret_").optional(),
   CLOUDINARY_API_KEY: optionalValue,
   CLOUDINARY_API_SECRET: optionalValue,
+  CLOUDINARY_GUEST_PHOTO_FOLDER: z
+    .string()
+    .regex(/^[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*$/)
+    .optional(),
   UPLOAD_RATE_LIMIT_SECRET: z.string().min(32).optional(),
 };
 

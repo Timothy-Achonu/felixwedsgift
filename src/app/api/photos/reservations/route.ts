@@ -10,6 +10,7 @@ import {
 } from "@/lib/photos/constants";
 import {
   destroyGuestPhoto,
+  getGuestPhotoFolder,
   signGuestPhotoUpload,
 } from "@/lib/photos/cloudinary";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -28,26 +29,80 @@ function digest(value: string, secret: string) {
 async function cleanupExpiredReservations(
   supabase: ReturnType<typeof createSupabaseAdminClient>,
 ) {
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("photo_upload_reservations")
     .select("id, cloudinary_public_id")
     .is("completed_at", null)
     .is("cleaned_at", null)
     .lt("expires_at", new Date().toISOString())
     .limit(10);
-  await Promise.allSettled(
-    (data ?? []).map(async (reservation) => {
-      await destroyGuestPhoto(
-        reservation.cloudinary_public_id,
-        "authenticated",
+  if (error) {
+    console.error(
+      "Expired guest photo reservations could not be listed",
+      error,
+    );
+    return;
+  }
+  if (!data?.length) return;
+  const cleanupResults = await Promise.allSettled(
+    data.map(async (reservation) => {
+      const { data: claim, error: claimError } = await supabase.rpc(
+        "claim_photo_upload_cleanup",
+        { p_id: reservation.id },
       );
-      await supabase
+      if (claimError) throw claimError;
+      if (!claim || typeof claim !== "object") return;
+      const cleanup = claim as { publicId?: unknown; claimedAt?: unknown };
+      if (
+        typeof cleanup.publicId !== "string" ||
+        cleanup.publicId !== reservation.cloudinary_public_id ||
+        typeof cleanup.claimedAt !== "string"
+      ) {
+        throw new Error("Photo cleanup claim did not match its reservation.");
+      }
+      try {
+        await destroyGuestPhoto(cleanup.publicId, "authenticated");
+      } catch (error) {
+        const { error: releaseError } = await supabase
+          .from("photo_upload_reservations")
+          .update({ cleanup_claimed_at: null })
+          .eq("id", reservation.id)
+          .eq("cleanup_claimed_at", cleanup.claimedAt)
+          .is("completed_at", null);
+        if (releaseError) {
+          console.error(
+            "Failed photo cleanup claim could not be released",
+            releaseError,
+          );
+        }
+        throw error;
+      }
+      const { data: cleaned, error: markError } = await supabase
         .from("photo_upload_reservations")
-        .update({ cleaned_at: new Date().toISOString() })
+        .update({
+          cleaned_at: new Date().toISOString(),
+          cleanup_claimed_at: null,
+        })
         .eq("id", reservation.id)
-        .is("completed_at", null);
+        .eq("cleanup_claimed_at", cleanup.claimedAt)
+        .is("completed_at", null)
+        .select("id")
+        .maybeSingle();
+      if (markError || !cleaned) {
+        throw (
+          markError ?? new Error("Photo cleanup claim was no longer active.")
+        );
+      }
     }),
   );
+  for (const result of cleanupResults) {
+    if (result.status === "rejected") {
+      console.error(
+        "Expired guest photo reservation cleanup failed",
+        result.reason,
+      );
+    }
+  }
 }
 
 export async function POST(request: Request) {
@@ -112,9 +167,10 @@ export async function POST(request: Request) {
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
     null;
   const ipHash = address ? digest(address, secret) : null;
+  const guestPhotoFolder = getGuestPhotoFolder();
   const reservationFiles = files.map((file) => ({
     id: file.id as string,
-    public_id: `wedding/guest/${file.id as string}`,
+    public_id: `${guestPhotoFolder}/${file.id as string}`,
     name: (file.name as string).trim(),
     mime_type: file.type as string,
     bytes: file.size as number,
@@ -130,14 +186,17 @@ export async function POST(request: Request) {
   });
   if (error || !Array.isArray(data)) {
     const limited = /rate_limit|capacity_reached/.test(error?.message ?? "");
+    const unavailable = /reservation_unavailable/.test(error?.message ?? "");
     return Response.json(
       {
         error: limited
           ? "Photo sharing is busy right now. Please try again later."
-          : "We couldn't prepare those photos. Please try again.",
+          : unavailable
+            ? "This upload session expired. Please select your photos again."
+            : "We couldn't prepare those photos. Please try again.",
       },
       {
-        status: limited ? 429 : 500,
+        status: limited ? 429 : unavailable ? 409 : 500,
         headers: limited ? { "Retry-After": "3600" } : undefined,
       },
     );

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 
 import { Button } from "@/components/ui/button";
 import type { PageImageRow, PageImageSlot } from "@/data/page-images";
@@ -59,6 +60,7 @@ const previewFrames: Record<PageImageSlot, string> = {
 type UploadSignature = {
   cloudName: string;
   apiKey: string;
+  allowed_formats: string;
   overwrite: string;
   public_id: string;
   timestamp: string;
@@ -85,6 +87,7 @@ async function uploadFile(file: File): Promise<string> {
   const body = new FormData();
   body.set("file", file, file.name);
   body.set("api_key", signature.apiKey);
+  body.set("allowed_formats", signature.allowed_formats);
   body.set("overwrite", signature.overwrite);
   body.set("public_id", signature.public_id);
   body.set("timestamp", signature.timestamp);
@@ -251,15 +254,16 @@ function PhotoCard({
           <div
             className={`bg-wedding-mist relative w-full overflow-hidden ${previewFrames[slot]}`}
           >
-            {/* These previews include local blob URLs, which Next Image cannot optimize. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <Image
               src={previewUrl}
               alt={
                 (slot === "hero_mobile" ? heroDescription : alt.trim()) ||
                 "Selected page photograph preview"
               }
-              className="absolute inset-0 size-full object-cover"
+              fill
+              unoptimized={Boolean(source)}
+              sizes="(max-width: 1024px) 100vw, 60vw"
+              className="object-cover"
               style={{ objectPosition: `${x}% ${y}%` }}
             />
             {slot === "hero_desktop" || slot === "hero_mobile" ? (

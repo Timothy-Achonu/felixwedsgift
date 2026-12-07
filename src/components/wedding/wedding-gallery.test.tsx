@@ -42,11 +42,27 @@ describe("wedding gallery", () => {
   });
 
   it("renders the complete collection in the wall", () => {
-    render(<WeddingGallery photos={photos} variant="wall" />);
+    const { container } = render(
+      <WeddingGallery photos={photos} variant="wall" />,
+    );
 
     expect(screen.getAllByRole("button", { name: /Open photo/ })).toHaveLength(
       6,
     );
+    expect(container.querySelector("img")).toHaveAttribute("loading", "lazy");
+  });
+
+  it("shows an in-place fallback when an optimized image cannot load", () => {
+    const { container } = render(
+      <WeddingGallery photos={photos.slice(0, 1)} variant="wall" />,
+    );
+    const image = container.querySelector("img");
+    expect(image).not.toBeNull();
+    fireEvent.error(image!);
+
+    expect(
+      screen.getByText("Photograph could not be loaded."),
+    ).toBeInTheDocument();
   });
 
   it("scrolls the manual carousel and updates its boundary controls", () => {
@@ -90,6 +106,10 @@ describe("wedding gallery", () => {
     );
     expect(screen.getByRole("dialog")).toHaveAttribute("open");
     expect(screen.getByText("Moment 1")).toBeInTheDocument();
+    expect(screen.getAllByRole("img").at(-1)).toHaveAttribute(
+      "loading",
+      "eager",
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Next photograph" }));
     expect(screen.getByText("Moment 2")).toBeInTheDocument();

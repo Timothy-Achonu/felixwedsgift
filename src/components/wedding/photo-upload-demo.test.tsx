@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { PhotoUploadDemo } from "@/components/wedding/photo-upload-demo";
+import { maximumGuestPhotoBytes } from "@/lib/photos/constants";
 
 let uploadUrl = "";
 let uploadBody: FormData | null = null;
@@ -104,6 +105,48 @@ describe("guest photo upload", () => {
     );
   });
 
+  it("rejects a file above the 10 MB upload limit before creating a preview", async () => {
+    render(<PhotoUploadDemo />);
+    const file = new File(
+      [new Uint8Array(maximumGuestPhotoBytes + 1)],
+      "large.jpg",
+      { type: "image/jpeg" },
+    );
+
+    fireEvent.change(screen.getByLabelText("Choose photos"), {
+      target: { files: [file] },
+    });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "large.jpg must be no larger than 10 MB.",
+    );
+    expect(
+      screen.queryByAltText("Preview of large.jpg"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("rejects dimensions above 8192 pixels without resizing the original", async () => {
+    Object.defineProperty(HTMLImageElement.prototype, "naturalWidth", {
+      configurable: true,
+      get: () => 8193,
+    });
+    render(<PhotoUploadDemo />);
+    const file = new File(["photo"], "oversized-dimensions.jpg", {
+      type: "image/jpeg",
+    });
+
+    fireEvent.change(screen.getByLabelText("Choose photos"), {
+      target: { files: [file] },
+    });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "oversized-dimensions.jpg is larger than 8192 pixels on one side.",
+    );
+    expect(
+      screen.queryByAltText("Preview of oversized-dimensions.jpg"),
+    ).not.toBeInTheDocument();
+  });
+
   it("uploads and submits a photo for admin review", async () => {
     vi.stubGlobal("XMLHttpRequest", SuccessfulUploadRequest);
     vi.stubGlobal(
@@ -119,6 +162,7 @@ describe("guest photo upload", () => {
                   cloudName: "wedding-cloud",
                   apiKey: "key",
                   overwrite: false,
+                  allowed_formats: "jpg,png,webp",
                   public_id: "wedding/guest/photo",
                   timestamp: 1,
                   signature: "signature",
@@ -186,6 +230,7 @@ describe("guest photo upload", () => {
               cloudName: "wedding-cloud",
               apiKey: "key",
               overwrite: false,
+              allowed_formats: "jpg,png,webp",
               public_id: "wedding/guest/photo",
               timestamp: 1,
               signature: "signature",
@@ -251,6 +296,7 @@ describe("guest photo upload", () => {
                   cloudName: "wedding-cloud",
                   apiKey: "key",
                   overwrite: false,
+                  allowed_formats: "jpg,png,webp",
                   public_id: "wedding/guest/photo",
                   timestamp: 1,
                   signature: "signature",
@@ -324,6 +370,7 @@ describe("guest photo upload", () => {
                 cloudName: "wedding-cloud",
                 apiKey: "key",
                 overwrite: false,
+                allowed_formats: "jpg,png,webp",
                 public_id: "wedding/guest/photo",
                 timestamp: 1,
                 signature: "signature",
