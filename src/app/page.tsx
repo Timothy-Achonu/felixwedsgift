@@ -99,12 +99,12 @@ export default async function Home() {
           <h1
             id="wedding-heading"
             aria-label={coupleName}
-            className="wedding-display m-0 flex flex-wrap items-baseline gap-x-[0.42em] text-[4.5rem] leading-[0.8] font-medium tracking-[-0.03em] sm:text-[6.8rem] md:text-[8rem] lg:text-[9.5rem] [&>span]:block"
+            className="wedding-display m-0 flex flex-col items-start gap-x-0 text-[4.5rem] leading-[0.8] font-medium tracking-[-0.03em] sm:text-[6.8rem] md:flex-row md:flex-wrap md:items-baseline md:gap-x-[0.42em] md:text-[8rem] lg:text-[9.5rem]"
           >
             <span className="animate-[hero-copy-in_720ms_cubic-bezier(0.2,0.7,0.2,1)_both] [animation-delay:120ms]">
               {wedding.couple.partnerOne}
             </span>
-            <span className="text-wedding-blue animate-[hero-copy-in_720ms_cubic-bezier(0.2,0.7,0.2,1)_both] text-[0.62em] italic [animation-delay:230ms]">
+            <span className="text-wedding-blue hidden animate-[hero-copy-in_720ms_cubic-bezier(0.2,0.7,0.2,1)_both] text-[0.62em] italic [animation-delay:230ms] md:block">
               &amp;
             </span>
             <span className="animate-[hero-copy-in_720ms_cubic-bezier(0.2,0.7,0.2,1)_both] [animation-delay:340ms]">
@@ -362,8 +362,7 @@ export default async function Home() {
             G
           </p>
           <div>
-            <p className="eyebrow">With love, from Lagos</p>
-            <p className="text-wedding-cream/72 mt-2 mb-0 text-[0.82rem]">
+            <p className="text-wedding-cream/72 mb-0 text-[0.82rem]">
               {wedding.weddingDateLabel}
             </p>
           </div>
