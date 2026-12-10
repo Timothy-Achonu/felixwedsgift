@@ -9,7 +9,7 @@ describe("home page", () => {
 
     expect(metadata.title).toBe("Felix & Gift | 18 December 2026");
     expect(metadata.description).toBe(
-      "Join Felix and Gift for a joyful wedding celebration in Lagos, Nigeria.",
+      "Join Felix and Gift for a joyful wedding celebration in Port Harcourt, Nigeria.",
     );
   });
 
@@ -23,7 +23,10 @@ describe("home page", () => {
       screen.getByRole("heading", { name: "We found home in each other." }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Meet us in Lagos" }),
+      screen.getByRole("heading", { name: "Meet us in Port Harcourt" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/A garden celebration in Port Harcourt\./),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Add your moments to ours." }),

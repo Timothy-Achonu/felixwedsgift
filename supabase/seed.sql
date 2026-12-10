@@ -24,15 +24,15 @@ values (
   '2026-12-18T14:00:00+01:00',
   'Africa/Lagos',
   'The Garden Estate',
-  'Lagos, Nigeria',
+  'Port Harcourt, Nigeria',
   'Formal / Elegantly colourful',
-  'https://www.google.com/maps/search/?api=1&query=The+Garden+Estate+Lagos+Nigeria',
+  'https://www.google.com/maps/search/?api=1&query=The+Garden+Estate+Port+Harcourt+Nigeria',
   'With full hearts',
   'We are getting married',
   'We found home in each other.',
   'Two lives, one unfolding story, and a celebration made brighter by the people we love.',
   'What began in the ordinary became something we could not imagine living without. Through every season, laughter has been our rhythm and friendship our home. This December, we begin our next chapter surrounded by the family and friends who helped us get here.',
-  'Meet us in Lagos',
+  'Meet us in Port Harcourt',
   true
 )
 on conflict (id) do update set

@@ -91,7 +91,7 @@ describe("admin content cache invalidation", () => {
       wedding_date: "2026-12-18T13:00:00.000Z",
       timezone: "Africa/Lagos",
       venue_name: "The Garden Estate",
-      venue_address: "Lagos, Nigeria",
+      venue_address: "Port Harcourt, Nigeria",
       dress_code: "Formal",
       directions_url: "https://example.com/directions",
       hero_eyebrow: "With full hearts",
@@ -99,7 +99,7 @@ describe("admin content cache invalidation", () => {
       story_heading: "Our story",
       story_introduction: "An introduction.",
       story_body: "A story.",
-      details_heading: "Meet us in Lagos",
+      details_heading: "Meet us in Port Harcourt",
     });
     expect(await saveWeddingSettings({}, failedSave)).toHaveProperty("error");
     expect(await saveWeddingSettings({}, form({}))).toHaveProperty("error");

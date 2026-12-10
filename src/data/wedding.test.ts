@@ -54,7 +54,7 @@ describe("wedding content adapter", () => {
         wedding_date: "2026-12-18T14:00:00+01:00",
         timezone: "Africa/Lagos",
         venue_name: "The Garden Estate",
-        venue_address: "Lagos, Nigeria",
+        venue_address: "Port Harcourt, Nigeria",
         dress_code: "Formal",
         directions_url: "https://example.com/directions",
         hero_eyebrow: "With full hearts",
@@ -62,7 +62,7 @@ describe("wedding content adapter", () => {
         story_heading: "We found home in each other.",
         story_introduction: "An introduction.",
         story_body: "A story.",
-        details_heading: "Join us in Lagos",
+        details_heading: "Join us in Port Harcourt",
       },
       error: null,
     });
@@ -96,7 +96,7 @@ describe("wedding content adapter", () => {
     expect(wedding.isMock).toBe(false);
     expect(wedding.weddingDateLabel).toBe("18 December 2026");
     expect(wedding.story.heading).toBe("We found home in each other.");
-    expect(wedding.details.heading).toBe("Join us in Lagos");
+    expect(wedding.details.heading).toBe("Join us in Port Harcourt");
     expect(wedding.hero.image.src).toBe(
       "https://res.cloudinary.com/example/image/upload/hero.jpg",
     );

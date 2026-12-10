@@ -450,7 +450,7 @@ December 12, 2026
 2:00 PM
 
 The Garden Estate
-Lagos, Nigeria
+Port Harcourt, Nigeria
 ```
 
 The actual wedding information will be configured later through the admin dashboard.
@@ -482,7 +482,7 @@ Example:
 THE VENUE
 
 The Garden Estate
-Lagos, Nigeria
+Port Harcourt, Nigeria
 
 [ Get Directions ]
 ```

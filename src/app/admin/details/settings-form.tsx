@@ -130,7 +130,9 @@ export function WeddingSettingsForm({ settings }: Props) {
             <span>Details heading</span>
             <input
               name="details_heading"
-              defaultValue={settings?.details_heading ?? "Meet us in Lagos"}
+              defaultValue={
+                settings?.details_heading ?? "Meet us in Port Harcourt"
+              }
               required
             />
           </label>

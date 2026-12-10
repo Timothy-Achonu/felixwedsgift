@@ -92,13 +92,13 @@ export const mockWeddingContent = {
     images: [photos.portrait, photos.rings],
   },
   details: {
-    heading: "Meet us in Lagos",
+    heading: "Meet us in Port Harcourt",
     ceremonyTime: formatWeddingTimeLabel(weddingDate, timezone),
     venueName: "The Garden Estate",
-    venueAddress: "Lagos, Nigeria",
+    venueAddress: "Port Harcourt, Nigeria",
     dressCode: "Formal / Elegantly colourful",
     directionsUrl:
-      "https://www.google.com/maps/search/?api=1&query=The+Garden+Estate+Lagos+Nigeria",
+      "https://www.google.com/maps/search/?api=1&query=The+Garden+Estate+Port+Harcourt+Nigeria",
     image: photos.ceremony,
   },
   gallery: [

@@ -269,8 +269,8 @@ export default async function Home() {
           </h2>
           <p>{wedding.details.venueAddress}</p>
           <p className="my-6! max-w-[29rem] text-[0.92rem] leading-[1.75] font-medium!">
-            A garden celebration in the heart of Lagos. Full location details
-            will be shared with guests before the day.
+            A garden celebration in Port Harcourt. Full venue details will be
+            shared with guests before the day.
           </p>
           <a
             className="button button-outline-navy focus-ring"

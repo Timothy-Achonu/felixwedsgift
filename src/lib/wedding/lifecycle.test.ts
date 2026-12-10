@@ -6,7 +6,7 @@ const weddingDate = "2026-12-18T14:00:00+01:00";
 const timezone = "Africa/Lagos";
 
 describe("wedding lifecycle", () => {
-  it("returns the upcoming state before the wedding date in Lagos", () => {
+  it("returns the upcoming state before the wedding date in the Lagos timezone", () => {
     expect(
       getWeddingLifecycle(
         weddingDate,
